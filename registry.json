@@ -6,6 +6,19 @@
     }
   },
   "packages": {
+    "@elysium/mcp3008": {
+      "author": "Elysium Team",
+      "collaborators": {},
+      "description": "MCP3008 converter (SPI): eight analog inputs for a Raspberry Pi",
+      "license": "MIT",
+      "name": "@elysium/mcp3008",
+      "org": "elysium",
+      "owner": "imstevetran",
+      "repository": "https://github.com/imstevetran/elysium",
+      "versions": [
+        "0.1.0"
+      ]
+    },
     "@elysium/langchain": {
       "name": "@elysium/langchain",
       "org": "elysium",
