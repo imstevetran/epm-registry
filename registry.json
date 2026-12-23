@@ -6,6 +6,19 @@
     }
   },
   "packages": {
+    "@elysium/sht31": {
+      "author": "Elysium Team",
+      "collaborators": {},
+      "description": "SHT31 sensor (I2C): temperature and humidity, checksums checked",
+      "license": "MIT",
+      "name": "@elysium/sht31",
+      "org": "elysium",
+      "owner": "imstevetran",
+      "repository": "https://github.com/imstevetran/elysium",
+      "versions": [
+        "0.1.0"
+      ]
+    },
     "@npm/ms": {
       "description": "Tiny millisecond conversion utility",
       "license": "MIT",
