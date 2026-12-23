@@ -6,6 +6,19 @@
     }
   },
   "packages": {
+    "@elysium/bh1750": {
+      "author": "Elysium Team",
+      "collaborators": {},
+      "description": "BH1750 light sensor (I2C): lux, on a Raspberry Pi or an ESP32",
+      "license": "MIT",
+      "name": "@elysium/bh1750",
+      "org": "elysium",
+      "owner": "imstevetran",
+      "repository": "https://github.com/imstevetran/elysium",
+      "versions": [
+        "0.1.0"
+      ]
+    },
     "@elysium/langchain": {
       "name": "@elysium/langchain",
       "org": "elysium",
