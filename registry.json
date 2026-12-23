@@ -6,6 +6,19 @@
     }
   },
   "packages": {
+    "@elysium/ssd1306": {
+      "author": "Elysium Team",
+      "collaborators": {},
+      "description": "SSD1306 OLED display (I2C, 128x64 or 128x32): text, pixels, lines and boxes, on a Raspberry Pi or an ESP32",
+      "license": "MIT",
+      "name": "@elysium/ssd1306",
+      "org": "elysium",
+      "owner": "imstevetran",
+      "repository": "https://github.com/imstevetran/elysium",
+      "versions": [
+        "0.1.0"
+      ]
+    },
     "@elysium/mcp3008": {
       "author": "Elysium Team",
       "collaborators": {},
