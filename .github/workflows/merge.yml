@@ -1,0 +1,134 @@
+# The registry's automated reviewer, part 2: review again, comment, merge.
+#
+# This runs from the registry's own main branch (workflow_run), never from a
+# pull request, and it never runs a package's code: it reviews the pull
+# request's files with `elysium registry review` (no --run-tests), built from
+# Elysium's main branch. It merges only when that review says "merge" and the
+# Review run (the package's tests) passed. Values from the pull request reach
+# commands only through environment variables, never through ${{ }} in a
+# script, and the token is given only to the steps that need it.
+name: Merge
+
+on:
+  workflow_run:
+    workflows: [Review]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  merge:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Which pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # The open pull request whose head is exactly the commit reviewed.
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --paginate > "$RUNNER_TEMP/pulls.json"
+          n=$(jq -r --arg sha "$HEAD_SHA" '[.[] | select(.head.sha == $sha)][0].number // empty' "$RUNNER_TEMP/pulls.json")
+          if [ -z "$n" ]; then
+            echo "No open pull request is at $HEAD_SHA (it closed or got a new commit)."
+            exit 0
+          fi
+          case "$n" in *[!0-9]*) exit 1 ;; esac
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$n" > "$RUNNER_TEMP/pr.json"
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+          echo "author=$(jq -r .user.login "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
+          git fetch --quiet origin "refs/pull/$n/head:pull"
+          test "$(git rev-parse pull)" = "$HEAD_SHA"
+          git worktree add --quiet --detach "$RUNNER_TEMP/pull" pull
+
+      - name: Which Elysium
+        if: steps.pr.outputs.number
+        id: elysium
+        run: echo "sha=$(git ls-remote https://github.com/imstevetran/elysium.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        if: steps.pr.outputs.number
+        id: cache
+        with:
+          path: ~/.cargo/bin/elysium
+          key: elysium-merge-${{ runner.os }}-${{ steps.elysium.outputs.sha }}
+
+      - name: Build Elysium
+        if: steps.pr.outputs.number && steps.cache.outputs.cache-hit != 'true'
+        env:
+          REV: ${{ steps.elysium.outputs.sha }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+          cargo install --locked --git https://github.com/imstevetran/elysium.git --rev "$REV" elysium
+
+      - name: Review (without running its code)
+        if: steps.pr.outputs.number
+        env:
+          AUTHOR: ${{ steps.pr.outputs.author }}
+        run: |
+          elysium registry review "$RUNNER_TEMP/pull" --base origin/main --author "$AUTHOR" \
+            --json "$RUNNER_TEMP/review.json" --markdown "$RUNNER_TEMP/review.md" || true
+          test -s "$RUNNER_TEMP/review.json"
+
+      - name: Comment, and merge or wait
+        if: steps.pr.outputs.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pr.outputs.number }}
+          TESTS: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          verdict=$(jq -r .verdict "$RUNNER_TEMP/review.json")
+          body="$RUNNER_TEMP/review.md"
+          if [ "$verdict" = merge ] && [ "$TESTS" != success ]; then
+            verdict=tests
+            printf '\n**Its tests didn'"'"'t pass in the Review run** (%s), so it isn'"'"'t merged.\n' "$RUN_URL" >> "$body"
+          fi
+
+          # One comment per pull request, kept up to date.
+          old=$(gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" --paginate \
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("### Registry review")))][0].id // empty')
+          if [ -n "$old" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$old" -F "body=@$body" > /dev/null
+          else
+            gh pr comment "$N" --body-file "$body"
+          fi
+
+          if [ "$verdict" = person ]; then
+            gh label create needs-review --color FBCA04 --description "The registry's reviewer wants a person to look" 2>/dev/null || true
+            gh pr edit "$N" --add-label needs-review
+          fi
+          [ "$verdict" = merge ] || exit 0
+
+          # Merge: registry.json additions from both sides go in (merge-index).
+          title=$(jq -r .title "$RUNNER_TEMP/pr.json")
+          label=$(jq -r .head.label "$RUNNER_TEMP/pr.json")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config merge.registry.driver "elysium registry merge-index %O %A %B"
+          echo "registry.json merge=registry" >> .git/info/attributes
+          auth="http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          # Several merges at once: when main moved on, merge onto the new main and push again.
+          for try in 1 2 3 4 5; do
+            git fetch --quiet origin main
+            git checkout --quiet --detach origin/main
+            git merge --no-ff pull -m "Merge pull request #$N from $label" -m "$title"
+            if git -c "$auth" push --quiet origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep $((try * 5))
+          done
+          [ -n "$pushed" ]
+          gh pr edit "$N" --remove-label needs-review 2>/dev/null || true

@@ -1,0 +1,62 @@
+# The registry's automated reviewer, part 1: the pull request's own checks.
+#
+# This runs the package's tests, so it treats everything in the pull request
+# as untrusted: it has no secrets and can't write (`contents: read`), and
+# nothing it produces is trusted. The Merge workflow reviews the pull request
+# again itself, without running its code, and only it can merge.
+name: Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Which Elysium
+        id: elysium
+        run: echo "sha=$(git ls-remote https://github.com/imstevetran/elysium.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      # A pull request's cache is its own: nothing here reaches the Merge job's.
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: ~/.cargo/bin/elysium
+          key: elysium-${{ runner.os }}-${{ steps.elysium.outputs.sha }}
+
+      - name: Build Elysium
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          REV: ${{ steps.elysium.outputs.sha }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+          cargo install --locked --git https://github.com/imstevetran/elysium.git --rev "$REV" elysium
+
+      - name: Review, running its tests
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+        run: elysium registry review . --base "$BASE" --author "$AUTHOR" --run-tests --markdown "$RUNNER_TEMP/review.md"
+
+      - name: Summary
+        if: always()
+        run: cat "$RUNNER_TEMP/review.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
