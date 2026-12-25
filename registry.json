@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/minimist": {
+      "description": "parse argument options",
+      "license": "MIT",
+      "name": "@npm/minimist",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "minimist",
+        "repository": "git://github.com/minimistjs/minimist.git",
+        "version": "1.2.8"
+      },
+      "repository": "git://github.com/minimistjs/minimist.git",
+      "versions": [
+        "1.2.8"
+      ]
+    },
     "@elysium/ssd1306": {
       "author": "Elysium Team",
       "collaborators": {},
