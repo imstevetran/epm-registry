@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/base64-js": {
+      "description": "Base64 encoding/decoding in pure JS",
+      "license": "MIT",
+      "name": "@npm/base64-js",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "base64-js",
+        "repository": "git://github.com/beatgammit/base64-js.git",
+        "version": "1.5.1"
+      },
+      "repository": "git://github.com/beatgammit/base64-js.git",
+      "versions": [
+        "1.5.1"
+      ]
+    },
     "@npm/leven": {
       "description": "Measure the difference between two strings using the Levenshtein distance algorithm",
       "license": "MIT",
