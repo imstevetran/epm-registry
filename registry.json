@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/ansi-regex": {
+      "description": "Regular expression for matching ANSI escape codes",
+      "license": "MIT",
+      "name": "@npm/ansi-regex",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "ansi-regex",
+        "repository": "chalk/ansi-regex",
+        "version": "6.6.0"
+      },
+      "repository": "chalk/ansi-regex",
+      "versions": [
+        "6.6.0"
+      ]
+    },
     "@npm/hex-rgb": {
       "description": "Convert HEX color to RGBA",
       "license": "MIT",
