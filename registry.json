@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/camelcase": {
+      "description": "Convert a dash/dot/underscore/space separated string to camelCase or PascalCase: `foo-bar` → `fooBar`",
+      "license": "MIT",
+      "name": "@npm/camelcase",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "camelcase",
+        "repository": "sindresorhus/camelcase",
+        "version": "10.0.1"
+      },
+      "repository": "sindresorhus/camelcase",
+      "versions": [
+        "10.0.1"
+      ]
+    },
     "@npm/pluralize": {
       "description": "Pluralize and singularize any word",
       "license": "MIT",
