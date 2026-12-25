@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/hex-rgb": {
+      "description": "Convert HEX color to RGBA",
+      "license": "MIT",
+      "name": "@npm/hex-rgb",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "hex-rgb",
+        "repository": "sindresorhus/hex-rgb",
+        "version": "5.0.0"
+      },
+      "repository": "sindresorhus/hex-rgb",
+      "versions": [
+        "5.0.0"
+      ]
+    },
     "@npm/base64-js": {
       "description": "Base64 encoding/decoding in pure JS",
       "license": "MIT",
