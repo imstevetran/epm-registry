@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/decamelize": {
+      "description": "Convert a camelized string into a lowercased one with a custom separator: unicornRainbow → unicorn_rainbow",
+      "license": "MIT",
+      "name": "@npm/decamelize",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "decamelize",
+        "repository": "sindresorhus/decamelize",
+        "version": "7.0.0"
+      },
+      "repository": "sindresorhus/decamelize",
+      "versions": [
+        "7.0.0"
+      ]
+    },
     "@elysium/ssd1306": {
       "author": "Elysium Team",
       "collaborators": {},
