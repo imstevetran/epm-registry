@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/pluralize": {
+      "description": "Pluralize and singularize any word",
+      "license": "MIT",
+      "name": "@npm/pluralize",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "pluralize",
+        "repository": "https://github.com/blakeembrey/pluralize.git",
+        "version": "8.0.0"
+      },
+      "repository": "https://github.com/blakeembrey/pluralize.git",
+      "versions": [
+        "8.0.0"
+      ]
+    },
     "@elysium/ssd1306": {
       "author": "Elysium Team",
       "collaborators": {},
