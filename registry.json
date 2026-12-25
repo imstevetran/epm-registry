@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/strip-ansi": {
+      "description": "Strip ANSI escape codes from a string",
+      "license": "MIT",
+      "name": "@npm/strip-ansi",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "strip-ansi",
+        "repository": "chalk/strip-ansi",
+        "version": "8.0.0"
+      },
+      "repository": "chalk/strip-ansi",
+      "versions": [
+        "8.0.0"
+      ]
+    },
     "@npm/ansi-regex": {
       "description": "Regular expression for matching ANSI escape codes",
       "license": "MIT",
