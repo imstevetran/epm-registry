@@ -6,6 +6,22 @@
     }
   },
   "packages": {
+    "@npm/classnames": {
+      "description": "A simple utility for conditionally joining classNames together",
+      "license": "MIT",
+      "name": "@npm/classnames",
+      "org": "npm",
+      "owner": "imstevetran",
+      "portedFrom": {
+        "npm": "classnames",
+        "repository": "git+https://github.com/JedWatson/classnames.git",
+        "version": "2.5.1"
+      },
+      "repository": "git+https://github.com/JedWatson/classnames.git",
+      "versions": [
+        "2.5.1"
+      ]
+    },
     "@npm/strip-ansi": {
       "description": "Strip ANSI escape codes from a string",
       "license": "MIT",
